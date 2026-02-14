@@ -1,0 +1,120 @@
+@model SecurityWebapp.Models.Security.UserActivityPageViewModel
+
+@{
+    ViewData["Title"] = "User Activity";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">User Activity Monitor</h2>
+    <form method="get" class="d-flex gap-2 align-items-center">
+        <input type="hidden" name="userId" value="@Model.SelectedUserId" />
+        <label for="hours" class="mb-0">Hours</label>
+        <input id="hours" name="hours" type="number" min="1" max="168" class="form-control ua-width-110" value="@Model.Hours" />
+        <button type="submit" class="btn btn-outline-primary">Apply</button>
+    </form>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">
+                Users in last @Model.Hours hour(s)
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Total Actions</th>
+                                <th>Last Action</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Users.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-muted p-3">No activity found.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var user in Model.Users)
+                                {
+                                    var isSelected = user.UserId == Model.SelectedUserId;
+                                    <tr class="@(isSelected ? "table-primary" : string.Empty)">
+                                        <td class="text-truncate ua-max-180">@user.UserName</td>
+                                        <td>@user.TotalActions</td>
+                                        <td>@user.LastActionAt.LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                        <td>
+                                            <a class="btn btn-sm btn-outline-secondary"
+                                               asp-controller="Security"
+                                               asp-action="UserActivity"
+                                               asp-route-hours="@Model.Hours"
+                                               asp-route-userId="@user.UserId">
+                                                View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Recent Actions: @Model.SelectedUserName</span>
+                <a class="btn btn-sm btn-outline-secondary"
+                   asp-controller="Security"
+                   asp-action="UserActivity"
+                   asp-route-hours="@Model.Hours">
+                    Show All
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Target</th>
+                                <th>Details</th>
+                                <th>IP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.RecentActions.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-muted p-3">No activity found.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var log in Model.RecentActions)
+                                {
+                                    <tr>
+                                        <td class="text-nowrap">@log.OccurredAt.LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                        <td class="text-truncate ua-max-170">@log.UserName</td>
+                                        <td class="text-nowrap">@log.Action</td>
+                                        <td class="text-nowrap">@log.Target</td>
+                                        <td class="text-truncate ua-max-260">@log.Details</td>
+                                        <td class="text-nowrap">@log.IpAddress</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
