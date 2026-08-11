@@ -396,10 +396,19 @@ These show:
 - `SeedAdmin:Email` / `SeedAdmin:Password`
 - `SeedSecurity:Email` / `SeedSecurity:Password`
 
-Defaults in development file:
+Emails default to `admin@example.com` and `security@example.com` in
+`appsettings.Development.json`. The passwords are intentionally empty there and
+must be supplied through user secrets, so no usable credential is committed:
 
-- `admin@example.com` / `ChangeMe!12345`
-- `security@example.com` / `ChangeMe!12345`
+```bash
+dotnet user-secrets set "SeedAdmin:Password" "<a strong password>" --project src/SecurityWebapp
+```
+
+The same applies to `Jwt:SigningKey` and `Jwt:KeyRing:0:Secret`, which are also
+empty in `appsettings.json`. `JwtKeyMaterial` requires at least 32 bytes and
+throws at startup if either is missing, so a misconfigured deployment fails
+fast rather than signing tokens with a known key. Outside Development, supply
+them as environment variables (`Jwt__KeyRing__0__Secret`).
 
 ## 13. Local Runbook
 
